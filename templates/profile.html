@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="animated-bg">
+    <div class="sphere sphere-1"></div>
+    <div class="sphere sphere-2"></div>
+    <div class="sphere sphere-3"></div>
+    <div class="sphere sphere-4"></div>
+    <div class="sphere sphere-5"></div>
+    <div class="neural-dots" id="neuralDots"></div>
+    <div class="neural-lines" id="neuralLines"></div>
+    <div class="floating-particles" id="floatingParticles"></div>
+</div>
+
+
+<button class="theme-toggle" id="themeToggle" title="Сменить тему">🌙</button>
+
+<div class="profile-container">
+    <div class="profile-sidebar">
+        <div class="avatar-wrapper">
+            <img id="avatarImage" class="avatar" src="" alt="Аватар">
+            <label for="avatarInput" class="avatar-upload-btn">
+                <span>📷</span>
+            </label>
+            <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+        </div>
+        <h2 id="profileName">{{ session['username'] }}</h2>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">Выйти</a>
+    </div>
+    <div class="profile-content">
+        <h1>Личный кабинет</h1>
+        <p>Добро пожаловать в ваш профиль</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="profile-info">
+            <div class="info-card" onclick="window.location.href='{{ url_for('tasks') }}'">
+                <span class="icon">📚</span>
+                <h3>Задачи</h3>
+                <p>Решайте задания</p>
+            </div>
+            <div class="info-card" onclick="window.location.href='{{ url_for('topics') }}'">
+                <span class="icon">📖</span>
+                <h3>Учебник</h3>
+                <p>Изучайте темы</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+window.sessionUser = {
+    username: "{{ session.get('username', '') }}"
+};
+</script>
+
+<script src="{{ url_for('static', filename='background.js') }}"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

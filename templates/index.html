@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillForge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+
+<body>
+<div class="animated-bg">
+    <div class="sphere sphere-1"></div>
+    <div class="sphere sphere-2"></div>
+    <div class="sphere sphere-3"></div>
+    <div class="sphere sphere-4"></div>
+    <div class="sphere sphere-5"></div>
+    <div class="neural-dots" id="neuralDots"></div>
+    <div class="neural-lines" id="neuralLines"></div>
+    <div class="floating-particles" id="floatingParticles"></div>
+</div>
+
+<div class="start-container">
+    <div class="start-box">
+        <h1>Добро пожаловать</h1>
+        <p class="subtitle">Войдите или создайте аккаунт</p>
+
+        <div class="btn-group">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Войти</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Зарегистрироваться</a>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='background.js') }}"></script>
+</body>
+</html>

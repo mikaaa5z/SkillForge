@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillForge — Задачи</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+</head>
+<body>
+    <div class="animated-bg">
+        <div class="sphere sphere-1"></div>
+        <div class="sphere sphere-2"></div>
+        <div class="sphere sphere-3"></div>
+        <div class="sphere sphere-4"></div>
+        <div class="sphere sphere-5"></div>
+        <div class="neural-dots" id="neuralDots"></div>
+        <div class="neural-lines" id="neuralLines"></div>
+        <div class="floating-particles" id="floatingParticles"></div>
+    </div>
+
+    <div class="profile-container">
+        <div class="profile-sidebar">
+            <div class="avatar-wrapper">
+                <img id="avatarImage" class="avatar" src="{{ session.get('avatar', '') }}" alt="Аватар">
+                <label for="avatarInput" class="avatar-upload-btn">
+                    <span>📷</span>
+                </label>
+                <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+            </div>
+
+            <h2 id="profileName">{{ session.get('username', 'Пользователь') }}</h2>
+            <div class="divider"></div>
+
+            <div class="stats-container">
+                <div class="stat-item">
+                    <span class="stat-label">📊 Всего попыток</span>
+                    <span class="stat-number" id="totalTasks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">✅ Правильно</span>
+                    <span class="stat-number" id="completedTasks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">📈 Прогресс</span>
+                    <span class="stat-number" id="progressPercent">0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">❌ Неправильно</span>
+                    <span class="stat-number" id="wrongCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">✅ Решено правильно</span>
+                    <span class="stat-number" id="as">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-center">
+            <button class="back-link" onclick="window.location.href='{{ url_for('profile') }}'">← Назад</button>
+
+            <div class="tasks-header">
+                <h1>📝 Мои задачи</h1>
+                <p>Решайте тесты и пишите код, чтобы получать баллы</p>
+            </div>
+
+            <div id="testArea" class="test-area"></div>
+        </div>
+
+        <div class="profile-right">
+            <div class="right-content">
+                <div class="panel-title">⚡ Управление</div>
+                <div class="divider"></div>
+
+                <div class="lang-select-wrapper">
+                    <label for="languageSelect" class="lang-select-label">🌐 Выберите язык</label>
+                    <select id="languageSelect" class="lang-select">
+                        <option value="">-- Выберите язык --</option>
+                        <option value="python">🐍 Python</option>
+                        <option value="cpp">⚙️ C++</option>
+                        <option value="pascal">📐 Pascal</option>
+                        <option value="js">🌐 JavaScript</option>
+                    </select>
+                </div>
+
+                <div class="tasks-section">
+                    <div class="tasks-label">📋 Список задач</div>
+                    <div id="tasksContainer" class="tasks-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='background.js') }}"></script>
+    <script src="{{ url_for('static', filename='tasks.js') }}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let lastClickedBtn = null;
+
+            const tasksContainer = document.getElementById('tasksContainer');
+            if (tasksContainer) {
+                tasksContainer.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.task-btn');
+                    if (btn) {
+                        lastClickedBtn = btn;
+                    }
+                });
+            }
+
+
+            function updateTaskStatus() {
+                if (!lastClickedBtn) return;
+
+                const testArea = document.getElementById('testArea');
+                if (!testArea) return;
+
+
+                const allElements = testArea.querySelectorAll('*');
+                allElements.forEach(el => {
+
+                    if (el.children.length === 0 && el.textContent.match(/Попробуйте|Еще раз|Ещё раз/i)) {
+
+                        el.style.display = 'none';
+
+                        if (el.parentElement.tagName === 'BUTTON') {
+                            el.parentElement.style.display = 'none';
+                        }
+                        if (el.parentElement.classList.contains('result-box') || el.parentElement.classList.contains('test-card')) {
+                             // Если это просто текстовый блок, скрываем его
+                             el.style.display = 'none';
+                        }
+                    }
+                });
+
+
+                const actionText = lastClickedBtn.querySelector('div:last-child') || lastClickedBtn.querySelector('span:last-child');
+                if (!actionText) return;
+
+                let isFailed = false;
+                let isPassed = false;
+
+
+                if (testArea.querySelector('.wrong, .result-box.wrong, .result-box.error, .error-text')) {
+                    isFailed = true;
+                } else if (testArea.querySelector('.correct, .result-box.correct, .result-box.success, .success-text')) {
+                    isPassed = true;
+                } else {
+
+                    const textContent = testArea.textContent.toLowerCase();
+                    if (textContent.includes('неправильно') || textContent.includes('ошибка') || textContent.includes('провал')) {
+                        isFailed = true;
+                    } else if (textContent.includes('правильно') || textContent.includes('успешно') || textContent.includes('пройдено')) {
+                        isPassed = true;
+                    }
+                }
+
+
+                if (isFailed) {
+                    lastClickedBtn.classList.add('status-failed');
+                    lastClickedBtn.classList.remove('status-passed');
+                    actionText.textContent = 'ПРОВАЛЕНО';
+                } else if (isPassed) {
+                    lastClickedBtn.classList.add('status-passed');
+                    lastClickedBtn.classList.remove('status-failed');
+                    actionText.textContent = 'ПРОЙДЕНО';
+                }
+            }
+
+            const testArea = document.getElementById('testArea');
+            if (testArea) {
+                const observer = new MutationObserver(() => {
+                    updateTaskStatus();
+                });
+
+
+                observer.observe(testArea, { childList: true, subtree: true, characterData: true, attributes: true });
+            }
+
+
+            setInterval(updateTaskStatus, 500);
+        });
+    </script>
+</body>
+</html>
