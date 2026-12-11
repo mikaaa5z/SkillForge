@@ -1,53 +1,53 @@
-# SkillForge — Платформа для изучения программирования
+# SkillForge — Programming Learning Platform
 
-Веб-платформа, объединяющая теоретический материал и практическую проверку кода. Пользователь пишет решение прямо в браузере, а система запускает его на подготовленных тестах в изолированной среде.
+A web platform that combines theoretical material with practical code verification. Users write solutions directly in the browser, and the system runs them against prepared tests in an isolated environment.
 
-## 🖥️ Технологический стек
+## 🖥️ Tech Stack
 
-* **Frontend:** HTML5, CSS3, JavaScript (клиентская логика, взаимодействие с редактором кода, динамическая отрисовка интерфейса).
-* **Backend:** Python (Flask) — обработка запросов, маршрутизация и управление сессиями.
-* **Поддерживаемые языки для задач:** Python, JavaScript, Pascal, C++.
+* **Frontend:** HTML5, CSS3, JavaScript (client-side logic, code editor interaction, dynamic UI rendering).
+* **Backend:** Python (Flask) — request handling, routing, and session management.
+* **Supported task languages:** Python, JavaScript, Pascal, C++.
 
-## ⚙️ Архитектура выполнения кода
+## ⚙️ Code Execution Architecture
 
-Ключевая особенность проекта — запуск пользовательского кода. Ввод пользователя обрабатывается следующим образом:
+The key feature of the project is running user code. User input is processed as follows:
 
-1. **Изоляция процессов:** Код запускается в отдельном процессе, а не в основном потоке сервера.
-2. **Жесткие лимиты ресурсов:** 
-   * Максимальное время выполнения: **3 секунды**.
-   * Максимальный объем оперативной памяти: **200 МБ**.
-   * Ограничение: **1 процесс** на выполнение.
-3. **Временные директории:** Для каждого запуска создается временная папка, которая удаляется сразу после завершения проверки.
+1. **Process Isolation:** Code runs in a separate process, not in the main server thread.
+2. **Strict Resource Limits:** 
+   * Max execution time: **3 seconds**.
+   * Max memory limit: **200 MB**.
+   * Limit: **1 process** per execution.
+3. **Temporary Directories:** A temporary folder is created for each run and deleted immediately after verification.
 
-> *Примечание: скрытие или отключение стандартного вывода (например, `console.log`) не обеспечивает изоляцию кода. Ограничения среды выполнения работают на уровне процессов.*
+> *Note: Hiding or disabling standard output (e.g., `console.log`) does not provide code isolation. Runtime limits operate at the process level.*
 
-## 🧩 Модули системы
+## 🧩 System Modules
 
-1. **Модуль задач (Code Runner):**
-   * Жизненный цикл: `Выбор задачи -> Написание кода -> Тестирование -> Результат`.
-   * Включает встроенный редактор кода, тестовый ввод/вывод и обновление статистики пользователя.
-2. **Модуль учебника (Теория):**
-   * Структурированные материалы по 4 языкам (Python, C++, Pascal, JavaScript).
-   * Включает примеры кода и подсветку синтаксиса.
-3. **Модуль аутентификации:**
-   * Система регистрации и входа с проверкой имени и созданием аккаунта.
-   * 
-## 📁 Структура проекта
+1. **Task Module (Code Runner):**
+   * Lifecycle: `Select Task -> Write Code -> Test -> Result`.
+   * Includes a built-in code editor, test input/output, and user statistics updates.
+2. **Tutorial Module (Theory):**
+   * Structured materials for 4 languages (Python, C++, Pascal, JavaScript).
+   * Includes code examples and syntax highlighting.
+3. **Authentication Module:**
+   * Registration and login system with name verification and account creation.
+
+## 📁 Project Structure
 
 ```text
 SkillForge/
-├── app.py                # Главный файл бэкенда (Flask)
-├── requirements.txt      # Зависимости проекта (Flask, gunicorn, Pillow)
-├── static/               # Статические файлы (Frontend)
-│   ├── background.js     # Анимация фона
-│   ├── script.js         # Основной клиентский скрипт
-│   ├── style.css         # Стили интерфейса
-│   ├── tasks.js          # Логика блока задач (редактор, тесты)
-│   └── topics.js         # Логика учебника (отрисовка теории)
-└── templates/            # HTML-шаблоны (Jinja2)
-    ├── index.html        # Главная страница / Авторизация
-    ├── login.html        # Страница входа
-    ├── profile.html      # Личный кабинет пользователя
-    ├── register.html     # Страница регистрации
-    ├── tasks.html        # Страница с задачами
-    └── topics.html       # Страница с учебником
+├── app.py                # Main backend file (Flask)
+├── requirements.txt      # Project dependencies (Flask, gunicorn, Pillow)
+├── static/               # Static files (Frontend)
+│   ├── background.js     # Background animation
+│   ├── script.js         # Main client-side script
+│   ├── style.css         # UI styles
+│   ├── tasks.js          # Tasks module logic (editor, tests)
+│   └── topics.js         # Tutorial module logic (theory rendering)
+└── templates/            # HTML templates (Jinja2)
+    ├── index.html        # Home page / Authorization
+    ├── login.html        # Login page
+    ├── profile.html      # User profile
+    ├── register.html     # Registration page
+    ├── tasks.html        # Tasks page
+    └── topics.html       # Tutorial page
